@@ -1,6 +1,9 @@
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 open Matrix
+
 
 theorem test_linear_independent (A : Matrix (Fin 2) (Fin 2) ℂ) (u v : Fin 2 → ℂ) (hu_ne : u ≠ 0) (hv_ne : v ≠ 0) 
   (hu : A *ᵥ u = 1 • u) (hv : A *ᵥ v = 2 • v) : LinearIndependent ℂ ![u, v] := by
@@ -24,3 +27,24 @@ theorem test_linear_independent (A : Matrix (Fin 2) (Fin 2) ℂ) (u v : Fin 2 �
       rw [two_smul] at this
       exact left_eq_add.mp this
     contradiction
+
+variable {n : ℕ}
+
+abbrev V := EuclideanSpace ℂ (Fin n)
+
+theorem eigenvectors_linear_independent {ι : Type*} [Fintype ι] [DecidableEq ι](A : Matrix (Fin n) (Fin n) ℂ) 
+    (u : ι → ℂ) (hu : Function.Injective u)
+    (fv : ι → V)
+    (hv_ne : ∀ i, fv i ≠ 0)
+    (hv_eig : ∀ i, Matrix.mulVec A (fv i) = u i • fv i) :
+    LinearIndependent ℂ fv := by
+
+  rw[linearIndependent_iff']
+  intro subset
+  induction subset using Finset.induction_on with
+  | empty =>
+    intro c h i hi
+    contradiction
+  | insert a s ha ih =>
+    intro c hc i hi
+    sorry
