@@ -28,23 +28,27 @@ theorem test_linear_independent (A : Matrix (Fin 2) (Fin 2) ℂ) (u v : Fin 2 �
       exact left_eq_add.mp this
     contradiction
 
-variable {n : ℕ}
 
-abbrev V := EuclideanSpace ℂ (Fin n)
+theorem eigenvectors_linear_independent {n : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] 
+  (A : Matrix ι ι ℂ)  (v : Fin n → (ι → ℂ)) (u : Fin n → ℂ) 
+  (hu : Function.Injective u) (hv_ne : ∀ i, v i ≠ 0) (hv_eig : ∀ i, Matrix.mulVec A (v i) = u i • v i) :
+    LinearIndependent ℂ v := by
 
-theorem eigenvectors_linear_independent {ι : Type*} [Fintype ι] [DecidableEq ι](A : Matrix (Fin n) (Fin n) ℂ) 
-    (u : ι → ℂ) (hu : Function.Injective u)
-    (fv : ι → V)
-    (hv_ne : ∀ i, fv i ≠ 0)
-    (hv_eig : ∀ i, Matrix.mulVec A (fv i) = u i • fv i) :
-    LinearIndependent ℂ fv := by
+  induction n with
+  | zero =>
+    exact linearIndependent_empty_type
 
-  rw[linearIndependent_iff']
-  intro subset
-  induction subset using Finset.induction_on with
-  | empty =>
-    intro c h i hi
-    contradiction
-  | insert a s ha ih =>
-    intro c hc i hi
+  | succ k ih =>
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    let f : (ι → ℂ) →ₗ[ℂ] (ι → ℂ) := Matrix.mulVecLin A
+
+    have h_apply_f : ∑ i : Fin (k + 1), (c i * u i) • v i = 0 := by
+      calc
+        ∑ i, (c i * u i) • v i
+          = ∑ i, c i • (u i • v i) := by simp only [mul_smul]
+        _ = ∑ i, c i • f (v i) := by simp only [f, Matrix.mulVecLin_apply, hv_eig]
+        _ = f (∑ i, c i • v i) := by rw [map_sum]; simp only [map_smul]
+        _ = f 0 := by rw [hc]
+        _ = 0 := by exact LinearMap.map_zero f
     sorry
