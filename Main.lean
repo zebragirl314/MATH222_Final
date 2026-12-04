@@ -1,6 +1,6 @@
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+
 
 open Matrix
 
@@ -51,4 +51,19 @@ theorem eigenvectors_linear_independent {n : ℕ} {ι : Type*} [Fintype ι] [Dec
         _ = f (∑ i, c i • v i) := by rw [map_sum]; simp only [map_smul]
         _ = f 0 := by rw [hc]
         _ = 0 := by exact LinearMap.map_zero f
+
+    have u0 : ∑ i : Fin (k + 1), (c i * u 0) • v i = 0 := by
+      calc
+         ∑ i, (c i * u 0) • v i = ∑ i, u 0 • (c i • v i) := by
+              refine Finset.sum_congr rfl fun i _ => ?_
+              rw [mul_comm, mul_smul]
+        _ = u 0 • ∑ i, c i • v i := by exact Eq.symm Finset.smul_sum
+        _ = u 0 • (0 : ι → ℂ) := by rw [hc]
+        _ = 0 := by exact MulActionWithZero.smul_zero (u 0)
+    
+    have remove_u0 : ∑ i : Fin (k + 1), (c i * (u i - u 0)) • v i = 0 := by
+      calc
+        ∑ i, (c i * (u i - u 0)) • v i = (∑ i, (c i * u i) • v i) - (∑ i, (c i * u 0) • v i) := by sorry
+        _ = 0 := by sorry
+
     sorry
