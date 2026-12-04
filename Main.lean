@@ -46,24 +46,27 @@ theorem eigenvectors_linear_independent {n : ℕ} {ι : Type*} [Fintype ι] [Dec
     have h_apply_f : ∑ i : Fin (k + 1), (c i * u i) • v i = 0 := by
       calc
         ∑ i, (c i * u i) • v i
-          = ∑ i, c i • (u i • v i) := by simp only [mul_smul]
-        _ = ∑ i, c i • f (v i) := by simp only [f, Matrix.mulVecLin_apply, hv_eig]
-        _ = f (∑ i, c i • v i) := by rw [map_sum]; simp only [map_smul]
-        _ = f 0 := by rw [hc]
+          = ∑ i, c i • (u i • v i) := by simp_rw[mul_smul]
+        _ = ∑ i, c i • f (v i) := by simp_rw[f, Matrix.mulVecLin_apply, hv_eig]
+        _ = f (∑ i, c i • v i) := by rw[map_sum]; simp_rw[map_smul]
+        _ = f 0 := by rw[hc]
         _ = 0 := by exact LinearMap.map_zero f
 
-    have u0 : ∑ i : Fin (k + 1), (c i * u 0) • v i = 0 := by
+    have u_kp1 : ∑ i : Fin (k + 1), (c i * u (Fin.last k)) • v i = 0 := by
       calc
-         ∑ i, (c i * u 0) • v i = ∑ i, u 0 • (c i • v i) := by
+         ∑ i, (c i * u (Fin.last k)) • v i = ∑ i, u (Fin.last k) • (c i • v i) := by
               refine Finset.sum_congr rfl fun i _ => ?_
-              rw [mul_comm, mul_smul]
-        _ = u 0 • ∑ i, c i • v i := by exact Eq.symm Finset.smul_sum
-        _ = u 0 • (0 : ι → ℂ) := by rw [hc]
-        _ = 0 := by exact MulActionWithZero.smul_zero (u 0)
+              rw[mul_comm, mul_smul]
+        _ = u (Fin.last k) • ∑ i, c i • v i := by exact Eq.symm Finset.smul_sum
+        _ = u (Fin.last k) • (0 : ι → ℂ) := by rw [hc]
+        _ = 0 := by exact MulActionWithZero.smul_zero (u (Fin.last k))
     
-    have remove_u0 : ∑ i : Fin (k + 1), (c i * (u i - u 0)) • v i = 0 := by
+    have remove_u_kp1 : ∑ i : Fin (k + 1), (c i * (u i - u (Fin.last k))) • v i = 0 := by
       calc
-        ∑ i, (c i * (u i - u 0)) • v i = (∑ i, (c i * u i) • v i) - (∑ i, (c i * u 0) • v i) := by sorry
-        _ = 0 := by sorry
-
+        ∑ i, (c i * (u i - u (Fin.last k))) • v i = 
+        (∑ i, (c i * u i) • v i) - (∑ i, (c i * u (Fin.last k)) • v i) := by simp_rw[mul_sub, sub_smul, Finset.sum_sub_distrib]
+        _ = (∑ i, (c i * u i) • v i) := by rw[u_kp1]; norm_num
+        _ = 0 := by rw[h_apply_f]
+        
+--docstring autogenerate documentation or textbook chapter
     sorry
