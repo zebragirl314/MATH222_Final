@@ -68,5 +68,20 @@ theorem eigenvectors_linear_independent {n : ℕ} {ι : Type*} [Fintype ι] [Dec
         _ = (∑ i, (c i * u i) • v i) := by rw[u_kp1]; norm_num
         _ = 0 := by rw[h_apply_f]
         
---docstring autogenerate documentation or textbook chapter
-    sorry
+    rw [Fin.sum_univ_castSucc] at remove_u_kp1
+    simp_rw[sub_self, mul_zero, zero_smul, add_zero] at remove_u_kp1
+
+    have hc_inductive : ∀ i : Fin k, c i.castSucc = 0 := by
+      intro subset
+      sorry
+      
+    have hc_last : c (Fin.last k) = 0 := by
+      rw[Fin.sum_univ_castSucc] at hc
+      simp_rw[hc_inductive, zero_smul, Finset.sum_const_zero, zero_add] at hc
+      exact(smul_eq_zero.mp hc).resolve_right (hv_ne (Fin.last k))
+
+
+    intro h
+    refine Fin.lastCases ?_ ?_ h
+    · exact hc_last
+    · exact hc_inductive
