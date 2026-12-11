@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 open Matrix
 
-
+/-- test -/
 theorem test_linear_independent (A : Matrix (Fin 2) (Fin 2) ℂ) (u v : Fin 2 → ℂ) (hu_ne : u ≠ 0) (hv_ne : v ≠ 0) 
   (hu : A *ᵥ u = 1 • u) (hv : A *ᵥ v = 2 • v) : LinearIndependent ℂ ![u, v] := by
 
@@ -72,16 +72,23 @@ theorem eigenvectors_linear_independent {n : ℕ} {ι : Type*} [Fintype ι] [Dec
     simp_rw[sub_self, mul_zero, zero_smul, add_zero] at remove_u_kp1
 
     have hc_inductive : ∀ i : Fin k, c i.castSucc = 0 := by
-      intro subset
-      sorry
+      have ih_inst := ih (fun i : Fin k => v i.castSucc) (fun i : Fin k => u i.castSucc)
+        (fun i j hij => Fin.castSucc_inj.mp (hu hij))
+        (fun i => hv_ne i.castSucc)
+        (fun i => hv_eig i.castSucc)
+      rw [Fintype.linearIndependent_iff] at ih_inst
+      have h_prod := ih_inst (fun i : Fin k => c i.castSucc * (u i.castSucc - u (Fin.last k))) remove_u_kp1
+      intro i
+      have h_ne : u i.castSucc - u (Fin.last k) ≠ 0 := by
+        rw [sub_ne_zero]
+        intro heq
+        exact Fin.castSucc_ne_last i (hu heq)
+      exact (mul_eq_zero_iff_right h_ne).mp (h_prod i)
+
       
     have hc_last : c (Fin.last k) = 0 := by
       rw[Fin.sum_univ_castSucc] at hc
       simp_rw[hc_inductive, zero_smul, Finset.sum_const_zero, zero_add] at hc
       exact(smul_eq_zero.mp hc).resolve_right (hv_ne (Fin.last k))
 
-
-    intro h
-    refine Fin.lastCases ?_ ?_ h
-    · exact hc_last
-    · exact hc_inductive
+    exact Fin.lastCases hc_last hc_inductive
